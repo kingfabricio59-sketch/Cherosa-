@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherosa | Boutique VIP</title>
+    
+    <!-- Tipografías elegantes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (Diseño) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: '#FCE4EC',
+                        rose: '#F48FB1',
+                        rosegold: '#B76E79',
+                        dark: '#4A4A4A',
+                        light: '#FAFAFA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos personalizados (Efecto Cristal) -->
+    <style>
+        body {
+            /* Fondo con gradiente muy suave */
+            background: linear-gradient(135deg, #fdfbfb 0%, #f3e5f5 100%);
+            color: #4A4A4A;
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(183, 110, 121, 0.1);
+        }
+        .input-elegant {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #F8BBD0;
+            transition: all 0.3s ease;
+        }
+        .input-elegant:focus {
+            outline: none;
+            border-color: #B76E79;
+            box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.15);
+        }
+        .btn-elegant {
+            background: linear-gradient(135deg, #F48FB1 0%, #B76E79 100%);
+            color: white;
+            transition: opacity 0.3s ease, transform 0.2s;
+        }
+        .btn-elegant:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ==================== PANTALLA DE LOGIN ==================== -->
+    <div id="login-screen" class="flex h-screen items-center justify-center p-4">
+        <div class="glass p-10 rounded-3xl w-full max-w-md text-center">
+            <h1 class="font-serif text-4xl text-rosegold mb-2 italic">Cherosa</h1>
+            <p class="text-sm text-gray-500 mb-8 tracking-widest uppercase">Boutique VIP</p>
+            
+            <form id="login-form" onsubmit="iniciarSesion(event)" class="space-y-5">
+                <div>
+                    <input type="text" id="username" placeholder="Usuario" required 
+                           class="input-elegant w-full px-4 py-3 rounded-xl text-center text-gray-700">
+                </div>
+                <div>
+                    <input type="password" id="password" placeholder="Contraseña" required 
+                           class="input-elegant w-full px-4 py-3 rounded-xl text-center text-gray-700">
+                </div>
+                <button type="submit" class="btn-elegant w-full py-3 rounded-xl font-medium shadow-lg mt-4">
+                    Ingresar
+                </button>
+                <p id="login-error" class="text-red-400 text-sm mt-2 hidden">Credenciales incorrectas.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== PANEL PRINCIPAL (DASHBOARD) ==================== -->
+    <div id="dashboard-screen" class="hidden">
+        <!-- Navegación -->
+        <nav class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="font-serif text-2xl text-rosegold italic">Cherosa</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="user-greeting" class="text-sm font-medium"></span>
+                <button onclick="cerrarSesion()" class="text-xs border border-rosegold text-rosegold px-3 py-1.5 rounded-full hover:bg-blush transition">
+                    Salir
+                </button>
+            </div>
+        </nav>
+
+        <!-- Contenido Principal -->
+        <main class="max-w-6xl mx-auto p-6 mt-6">
+            <!-- Encabezado de sección -->
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="font-serif text-3xl text-dark">Catálogo de Perfumes</h2>
+                    <p class="text-gray-500 text-sm mt-1">Gestiona tu inventario con elegancia.</p>
+                </div>
+                <button onclick="abrirModal()" class="btn-elegant px-6 py-2.5 rounded-full font-medium shadow-md text-sm">
+                    + Nuevo Perfume
+                </button>
+            </div>
+
+            <!-- Grilla de Perfumes -->
+            <div id="perfumes-grid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Aquí se cargarán los perfumes mediante JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODAL NUEVO PERFUME ==================== -->
+    <div id="modal-perfume" class="fixed inset-0 bg-dark/20 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="glass w-full max-w-lg rounded-3xl p-8 transform scale-95 transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl text-dark">Agregar Fragancia</h3>
+                <button onclick="cerrarModal()" class="text-gray-400 hover:text-rosegold text-xl">&times;</button>
+            </div>
+            
+            <form id="perfume-form" onsubmit="guardarPerfume(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" id="p-sku" placeholder="SKU / Código" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                    <input type="text" id="p-marca" placeholder="Marca (Ej: Dior)" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                </div>
+                <input type="text" id="p-nombre" placeholder="Nombre del Perfume" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="p-tipo" class="input-elegant w-full px-4 py-2 rounded-lg text-sm text-gray-500">
+                        <option value="EDP">Eau de Parfum (EDP)</option>
+                        <option value="EDT">Eau de Toilette (EDT)</option>
+                        <option value="Splash">Body Splash</option>
+                    </select>
+                    <input type="text" id="p-tamano" placeholder="Tamaño (Ej: 100ml)" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                </div>
+                
+                <input type="text" id="p-notas" placeholder="Notas (Ej: Floral, Vainilla, Madera)" class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="p-precio" placeholder="Precio de Venta ($)" step="0.01" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                    <input type="number" id="p-stock" placeholder="Stock Inicial" required class="input-elegant w-full px-4 py-2 rounded-lg text-sm">
+                </div>
+
+                <button type="submit" class="btn-elegant w-full py-3 rounded-xl font-medium mt-6 shadow-md">
+                    Guardar en Catálogo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script>
+        const API_URL = ""; 
+        let token = localStorage.getItem("cherosa_token");
+        let usuarioActual = localStorage.getItem("cherosa_user");
+
+        // Comprobar sesión al cargar
+        window.onload = () => {
+            if (token) {
+                mostrarDashboard();
+            }
+        };
+
+        // 1. Iniciar Sesión
+        async function iniciarSesion(e) {
+            e.preventDefault();
+            const u = document.getElementById("username").value;
+            const p = document.getElementById("password").value;
+            const errorMsg = document.getElementById("login-error");
+
+            try {
+                const res = await fetch(API_URL + "/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ nombre: u, password: p })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("cherosa_token", data.access_token);
+                    localStorage.setItem("cherosa_user", data.nombre);
+                    token = data.access_token;
+                    usuarioActual = data.nombre;
+                    mostrarDashboard();
+                } else {
+                    errorMsg.classList.remove("hidden");
+                }
+            } catch (err) {
+                alert("Error de conexión");
+            }
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem("cherosa_token");
+            localStorage.removeItem("cherosa_user");
+            location.reload();
+        }
+
+        function mostrarDashboard() {
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("dashboard-screen").classList.remove("hidden");
+            document.getElementById("user-greeting").innerText = "Hola, " + usuarioActual;
+            cargarPerfumes();
+        }
+
+        // 2. Modales
+        function abrirModal() {
+            document.getElementById("modal-perfume").classList.remove("hidden");
+        }
+        function cerrarModal() {
+            document.getElementById("modal-perfume").classList.add("hidden");
+            document.getElementById("perfume-form").reset();
+        }
+
+        // 3. Cargar Perfumes
+        async function cargarPerfumes() {
+            const grid = document.getElementById("perfumes-grid");
+            grid.innerHTML = '<p class="text-gray-400">Cargando fragancias...</p>';
+
+            try {
+                const res = await fetch(API_URL + "/api/perfumes", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                
+                if (res.status === 401) { cerrarSesion(); return; }
+                const perfumes = await res.json();
+                
+                grid.innerHTML = "";
+                if (perfumes.length === 0) {
+                    grid.innerHTML = '<p class="text-gray-400 col-span-4 text-center py-10">Tu catálogo está vacío. ¡Agrega tu primer perfume!</p>';
+                    return;
+                }
+
+                perfumes.forEach(p => {
+                    // Diseño de cada "Tarjetita" de Perfume
+                    const card = document.createElement("div");
+                    card.className = "glass p-5 rounded-2xl relative group";
+                    card.innerHTML = `
+                        <div class="absolute top-4 right-4 bg-white/80 text-rosegold text-xs font-bold px-2 py-1 rounded-full border border-rosegold/30">
+                            ${p.stock_actual} en stock
+                        </div>
+                        <div class="w-16 h-16 bg-blush rounded-full flex items-center justify-center mb-4 text-rosegold text-xl font-serif">
+                            ${p.marca.charAt(0)}
+                        </div>
+                        <p class="text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">${p.marca}</p>
+                        <h4 class="font-serif text-lg text-dark leading-tight mb-1">${p.nombre}</h4>
+                        <p class="text-xs text-rosegold mb-4">${p.tipo} • ${p.tamaño}</p>
+                        
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200/50">
+                            <span class="font-semibold text-dark">$${p.precio_venta.toFixed(2)}</span>
+                            <span class="text-xs text-gray-400">${p.sku}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = '<p class="text-red-400">Error al cargar el catálogo.</p>';
+            }
+        }
+
+        // 4. Guardar Nuevo Perfume
+        async function guardarPerfume(e) {
+            e.preventDefault();
+            const nuevo = {
+                sku: document.getElementById("p-sku").value,
+                marca: document.getElementById("p-marca").value,
+                nombre: document.getElementById("p-nombre").value,
+                tipo: document.getElementById("p-tipo").value,
+                tamaño: document.getElementById("p-tamano").value,
+                notas: document.getElementById("p-notas").value,
+                precio_venta: parseFloat(document.getElementById("p-precio").value),
+                stock_actual: parseInt(document.getElementById("p-stock").value)
+            };
+
+            try {
+                const res = await fetch(API_URL + "/api/perfumes", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(nuevo)
+                });
+
+                if (res.ok) {
+                    cerrarModal();
+                    cargarPerfumes(); // Recargar la lista
+                } else {
+                    alert("Error al guardar. Verifica que el SKU no esté repetido.");
+                }
+            } catch (err) {
+                alert("Error de conexión");
+            }
+        }
+    </script>
+</body>
+</html>
