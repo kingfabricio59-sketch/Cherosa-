@@ -41,32 +41,32 @@ class PerfumeOut(PerfumeBase):
     id: int
     class Config:
         from_attributes = True
-
 # ================= INICIALIZACIÓN AUTOMÁTICA =================
 def inicializar_db():
     models.Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        # Creamos la dueña por defecto si no existe
-        admin = db.query(models.Usuario).filter(models.Usuario.nombre == "Cherosa").first()
+        # Buscamos las variables en Railway. Si por algún motivo no están, usa "Cherosa" y "admin123" por seguridad.
+        admin_user = os.getenv("ADMIN_USER", "Cherosa")
+        admin_pass = os.getenv("ADMIN_PASS", "admin123")
+
+        admin = db.query(models.Usuario).filter(models.Usuario.nombre == admin_user).first()
+        
         if not admin:
             admin = models.Usuario(
-                nombre="Cherosa",
-                password=pwd_context.hash("admin123"),
+                nombre=admin_user,
+                password=pwd_context.hash(admin_pass),
                 rol="ADMIN"
             )
             db.add(admin)
-            db.commit()
+        else:
+            # Si el usuario ya existe pero cambiaste la clave en Railway, la actualiza automáticamente
+            admin.password = pwd_context.hash(admin_pass)
+            admin.rol = "ADMIN"
+            
+        db.commit()
     finally:
         db.close()
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    inicializar_db()
-    yield
-
-app = FastAPI(title="Cherosa Sistema VIP", lifespan=lifespan)
-
 # ================= RUTAS / ENDPOINTS =================
 
 # 1. Cargar la página web hermosa
